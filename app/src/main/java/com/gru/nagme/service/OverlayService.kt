@@ -107,14 +107,14 @@ class OverlayService : Service() {
     }
 
     /** Ucapkan [line] lewat TTS; service baru boleh berhenti setelah suara selesai. */
-    private fun say(line: String, speakLevel: NagLevel) {
+    private fun say(line: String, speakLevel: NagLevel, clipName: String? = null) {
         val settings = (application as NagMeApp).container.settings
         val v = voice ?: VoiceManager(this, settings).also { voice = it }
         speechGone = false
-        v.speak(line, speakLevel) {
+        v.speak(line, speakLevel, {
             speechGone = true
             maybeStop()
-        }
+        }, clipName)
     }
 
     private fun maybeStop() {
@@ -129,7 +129,7 @@ class OverlayService : Service() {
             }
             val line = LineBank.celebrate()
             manager?.updateLine(line, true, 3_000L)
-            say(line, NagLevel.CALM)
+            say(line, NagLevel.CALM, "voice_selesai")
         }
     }
 

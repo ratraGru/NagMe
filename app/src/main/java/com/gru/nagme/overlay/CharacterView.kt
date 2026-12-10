@@ -321,10 +321,10 @@ class CharacterView(context: Context) : View(context) {
             NagLevel.OVERDUE -> {
                 // mata setengah tertutup, ngambek
                 for (sx in floatArrayOf(-eyeDx, eyeDx)) {
-                    eye(c, cx + sx, eyeY, r * 0.17f, 0.60f, 0f, 0.25f, 0.5f)
+                    eye(c, cx + sx, eyeY, r * 0.19f, 0.58f, 0f, 0.45f, 0.55f)
                 }
-                brow(c, cx - eyeDx, eyeY - r * 0.26f, r * 0.19f, -0.45f, -1f)
-                brow(c, cx + eyeDx, eyeY - r * 0.26f, r * 0.19f, -0.45f, 1f)
+                brow(c, cx - eyeDx, eyeY - r * 0.40f, r * 0.19f, -0.25f, -1f)
+                brow(c, cx + eyeDx, eyeY - r * 0.40f, r * 0.19f, -0.25f, 1f)
                 smile(c, cx, mouthY + r * 0.06f, r * 0.16f, -0.5f)
             }
         }
@@ -337,22 +337,26 @@ class CharacterView(context: Context) : View(context) {
         return if (animated && p > 0.92f) abs(p - 0.96f) / 0.04f * 0.9f + 0.1f else 1f
     }
 
-    /** Mata oval: putih + pupil + kilatan. [open] < 1 = setengah tertutup / berkedip. */
+    /** Mata oval: putih + pupil + kilatan. [open] < 1 = kelopak turun menutup dari atas (berkedip / ngantuk). */
     private fun eye(c: Canvas, x: Float, y: Float, rx: Float, pupilK: Float, lookX: Float, lookY: Float, open: Float) {
-        val ry = rx * 1.3f * open
+        val ry = rx * 1.3f
         tmp.set(x - rx, y - ry, x + rx, y + ry)
         c.drawOval(tmp, whitePaint)
         val pr = rx * pupilK
         val px = x + lookX * (rx - pr)
-        val py = y + lookY * (ry - pr).coerceAtLeast(0f) + if (open < 1f) ry * 0.25f else 0f
-        c.save()
-        if (open < 1f) c.clipRect(x - rx, y - ry, x + rx, y + ry) // pupil tidak keluar dari mata
+        val py = y + lookY * (ry - pr)
         c.drawCircle(px, py, pr, inkFill)
         c.drawCircle(px - pr * 0.32f, py - pr * 0.36f, pr * 0.28f, whitePaint)
-        c.restore()
-        if (open < 0.7f) {
-            // kelopak: garis tepi atas mata
-            c.drawLine(x - rx * 1.05f, y - ry * 0.05f, x + rx * 1.05f, y - ry * 0.05f, inkStroke)
+        if (open < 0.98f) {
+            // kelopak berwarna badan (shader yang sama, jadi menyatu) menutup bagian atas mata
+            val lidY = y - ry + 2f * ry * (1f - open)
+            path.reset()
+            path.addOval(tmp, Path.Direction.CW)
+            c.save()
+            c.clipPath(path)
+            c.drawRect(x - rx - 2f, y - ry - 2f, x + rx + 2f, lidY, fillPaint)
+            c.drawLine(x - rx, lidY, x + rx, lidY, inkStroke)
+            c.restore()
         }
     }
 

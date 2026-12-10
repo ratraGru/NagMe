@@ -21,12 +21,12 @@ class VoiceManager(context: Context, private val settings: SettingsPrefs) {
     private var player: MediaPlayer? = null
     private var current: (() -> Unit)? = null
 
-    /** [text] tidak dibaca; hanya [level] yang menentukan klip. [onDone] dipanggil (main thread) setelah selesai. */
+    /** [clipName] (mis. "voice_selesai") menggantikan klip level. [text] tidak dibaca; hanya [level] yang menentukan klip. [onDone] dipanggil (main thread) setelah selesai. */
     @Suppress("UNUSED_PARAMETER")
-    fun speak(text: String, level: NagLevel, onDone: () -> Unit) {
+    fun speak(text: String, level: NagLevel, onDone: () -> Unit, clipName: String? = null) {
         release()
         if (settings.volume == 0) { onDone(); return }
-        val clips = clipsFor(level)
+        val clips = if (clipName != null) clipsNamed(clipName) else clipsFor(level)
         if (clips.isEmpty()) { onDone(); return }
         current = onDone
         try {
@@ -47,6 +47,16 @@ class VoiceManager(context: Context, private val settings: SettingsPrefs) {
             release()
             finish()
         }
+    }
+
+    private fun clipsNamed(base: String): List<Int> {
+        val res = appContext.resources
+        val out = ArrayList<Int>()
+        for (suffix in listOf("") + ('b'..'h').map { "_$it" }) {
+            val id = res.getIdentifier(base + suffix, "raw", appContext.packageName)
+            if (id != 0) out.add(id)
+        }
+        return out
     }
 
     private fun clipsFor(level: NagLevel): List<Int> {
