@@ -223,19 +223,6 @@ fun CharacterSettingsScreen(onBack: () -> Unit) {
                 SwitchRow(stringResource(R.string.set_alarm_stream), alarmStream) {
                     alarmStream = it; s.useAlarmStream = it
                 }
-                Text(stringResource(R.string.set_pack), style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = pack == SettingsPrefs.PACK_CALM,
-                        onClick = { pack = SettingsPrefs.PACK_CALM; s.voicePack = pack },
-                        label = { Text(stringResource(R.string.pack_calm)) }
-                    )
-                    FilterChip(
-                        selected = pack == SettingsPrefs.PACK_DRAMATIC,
-                        onClick = { pack = SettingsPrefs.PACK_DRAMATIC; s.voicePack = pack },
-                        label = { Text(stringResource(R.string.pack_dramatic)) }
-                    )
-                }
             }
             Box(Modifier.height(24.dp))
         }
