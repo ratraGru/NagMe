@@ -13,8 +13,8 @@ android {
         applicationId = "com.gru.nagme"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "0.12.1-demo"
+        versionCode = 22
+        versionName = "1.0.0-demo"
     }
 
     buildTypes {
